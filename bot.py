@@ -1,3 +1,4 @@
+import asyncio
 from telegram import (
     Update,
     InlineKeyboardButton,
@@ -141,16 +142,19 @@ async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
         return
 
-
-def main():
+# =======================
+# Новый асинхронный main
+# =======================
+async def main():
     app = ApplicationBuilder().token(TOKEN).build()
 
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CallbackQueryHandler(button_handler))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, message_handler))
 
-    app.run_polling()
-
+    # Запуск бота
+    await app.run_polling()
 
 if __name__ == "__main__":
-    main()
+    import asyncio
+    asyncio.run(main())
