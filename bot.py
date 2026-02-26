@@ -1,3 +1,4 @@
+import os
 import asyncio
 from telegram import (
     Update,
@@ -142,19 +143,22 @@ async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
         return
 
+
 # =======================
-# Новый асинхронный main
+# Новый асинхронный main с портом
 # =======================
 async def main():
+    # Получаем порт из переменной окружения Render, если он есть, иначе 8443
+    port = int(os.environ.get("PORT", 8443))
+    
     app = ApplicationBuilder().token(TOKEN).build()
 
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CallbackQueryHandler(button_handler))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, message_handler))
 
-    # Запуск бота
+    # Запуск бота (Render Web Service ждёт прослушивания порта)
     await app.run_polling()
 
 if __name__ == "__main__":
-    import asyncio
     asyncio.run(main())
